@@ -19,22 +19,16 @@ export function SubscribeForm() {
       const response = await fetch("/api/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, list: "PCI Launch" }),
+        body: JSON.stringify({ email }),
       });
       const data = (await response.json()) as {
         ok?: boolean;
         error?: string;
-        stored?: boolean;
       };
       if (!response.ok || !data.ok) {
         throw new Error(data.error || "Could not add that email.");
       }
       setStatus("done");
-      setMessage(
-        data.stored === false
-          ? "Received here — the list is not connected yet, so this address was not stored. Write hello@parkcityincline.com if you want to be counted now."
-          : "",
-      );
     } catch (error) {
       setStatus("error");
       setMessage(error instanceof Error ? error.message : "Try again.");
@@ -46,15 +40,15 @@ export function SubscribeForm() {
       <div className="rounded-[1.4rem] bg-snow px-6 py-8 text-center">
         <p className="font-display text-2xl text-ink">You’re on the list.</p>
         <p className="mt-2 text-sm leading-6 text-ink/70">
-          {message ||
-            "We’ll send real updates — not noise — as Council, the resort, and the campaign move."}
+          We’ll send real updates — not noise — as Council, the resort, and the
+          campaign move.
         </p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={onSubmit} className="mx-auto flex w-full max-w-xl flex-col gap-3 sm:flex-row">
+    <form onSubmit={onSubmit} className="mx-auto flex w-full max-w-xl flex-col gap-3 sm:flex-row sm:flex-wrap">
       <Input
         type="email"
         required

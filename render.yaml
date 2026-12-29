@@ -1,12 +1,17 @@
+# This file describes the park-city-incline service. The live service,
+# parkcityincline, is set up in the Render dashboard: a change here does not
+# reach it, so make the same change there.
 services:
   - type: web
     name: park-city-incline
     runtime: node
     plan: starter
-    buildCommand: npm install && npm run build
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: npm run start
     envVars:
       - key: NODE_VERSION
         value: "22"
       - key: GOOGLE_SHEETS_WEBHOOK_URL
+        sync: false
+      - key: GOOGLE_SHEETS_WEBHOOK_SECRET
         sync: false
