@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { site } from "@/lib/site";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -36,10 +37,15 @@ export async function POST(request: Request) {
   }
 
   console.warn(
-    "[subscribe] No Google Sheet webhook or Mailchimp keys — address accepted but NOT stored:",
-    email,
+    "[subscribe] No Google Sheet webhook or Mailchimp keys. The address was not stored.",
   );
-  return NextResponse.json({ ok: true, stored: false });
+  return NextResponse.json(
+    {
+      ok: false,
+      error: `The list is not connected yet, so this address was not stored. Write ${site.contactEmail} if you want to be counted now.`,
+    },
+    { status: 503 },
+  );
 }
 
 async function writeToSheet(email: string, list: string) {
