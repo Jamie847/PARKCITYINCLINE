@@ -13,6 +13,8 @@ npm run dev
 
 Open [http://127.0.0.1:4317](http://127.0.0.1:4317).
 
+`npm test` runs the tests in `tests/`. It needs Node 22.18 or later.
+
 ## Should you buy a domain?
 
 **Yes. Buy `parkcityincline.com` now.** `.org` is a fine redirect, not the primary. Council and Vail will forward a link; a GoDaddy parking page or a random `.vercel.app` undercuts the “serious civic infrastructure” brief. Register it this week even if DNS waits a few days.
@@ -47,11 +49,16 @@ The free path is a Google Sheet on Jamie’s Drive:
 
 1. Open that sheet → **Extensions → Apps Script**.
 2. Delete the stub and paste `scripts/pci-launch-sheet.gs`.
-3. **Deploy → New deployment → Web app**. Execute as **Me**. Who has access: **Anyone**.
-4. Copy the web-app URL.
-5. On the Render service, add env var `GOOGLE_SHEETS_WEBHOOK_URL` with that URL. Redeploy.
-6. Locally, put the same URL in `.env.local`.
+3. Make a long random value: `openssl rand -hex 32`. In Apps Script, open **Project Settings → Script Properties** and add it as `GOOGLE_SHEETS_WEBHOOK_SECRET`.
+4. **Deploy → New deployment → Web app**. Execute as **Me**. Who has access: **Anyone**. The script answers only when the secret matches.
+5. Copy the web-app URL.
+6. On the Render service, add env vars `GOOGLE_SHEETS_WEBHOOK_URL` (that URL) and `GOOGLE_SHEETS_WEBHOOK_SECRET` (the same value as in step 3). Redeploy.
+7. Locally, put both in `.env.local`.
 
-After that, “Count me in” appends a row: timestamp, email, list (`PCI Launch`), source. Duplicates are skipped.
+After that, “Count me in” appends a row: timestamp, email, list (`PCI Launch`), source. Duplicates are skipped. Until storage is set up, the form tells visitors that their address was not saved.
 
-Mailchimp is optional later if you want broadcast campaigns. Confirmation emails (Resend, etc.) are a separate step.
+If you change `scripts/pci-launch-sheet.gs`, paste it into Apps Script again and deploy a new version. Google does not pick it up from this repo.
+
+The endpoint accepts 20 sign-ups an hour from one address and 500 an hour in total (`src/app/api/subscribe/route.ts`).
+
+Mailchimp is optional later if you want broadcast campaigns. It emails each new address a link, and the address joins the list once that link is clicked.
