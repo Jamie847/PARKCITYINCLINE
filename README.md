@@ -27,7 +27,7 @@ Stay on this Next.js site. The work order suggested Framer for a no-dev launch. 
 
 1. Buy `parkcityincline.com`.
 2. Push this build to `https://github.com/Jamie847/PARKCITYINCLINE` (this cloud session cannot write to GitHub until you add a token or reconnect GitHub).
-3. Connect that repo to **Render** (web service: `npm run build` / `npm run start`) or Vercel.
+3. Connect that repo to **Render** (web service: `npm ci --include=dev && npm run build` / `npm run start`) or Vercel.
 4. Point the domain at the host.
 5. Connect the email form to the Google Sheet (free). See **Collecting emails** below. Mailchimp and GoFundMe can wait.
 
@@ -43,9 +43,7 @@ No personal names appear on the public site.
 
 You do **not** need Resend. Resend sends mail. This form only needs a place to **store** addresses.
 
-The free path is a Google Sheet on Jamie’s Drive:
-
-[PCI Launch — email list](https://docs.google.com/spreadsheets/d/1okWQQgeDYmYguXmtYCsDjNHlI3gj-9K-9Jv-2BzD5GI/edit)
+The free path is a Google Sheet on Jamie’s Drive, called “PCI Launch — email list”. It holds personal data: keep its sharing set to **Restricted**, and keep its link out of this repo.
 
 1. Open that sheet → **Extensions → Apps Script**.
 2. Delete the stub and paste `scripts/pci-launch-sheet.gs`.

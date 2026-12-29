@@ -1,6 +1,5 @@
 /**
- * PCI Launch — paste this into the Google Sheet:
- * https://docs.google.com/spreadsheets/d/1okWQQgeDYmYguXmtYCsDjNHlI3gj-9K-9Jv-2BzD5GI/edit
+ * PCI Launch — paste this into the Google Sheet with the email list.
  *
  * First: Project Settings → Script Properties → add GOOGLE_SHEETS_WEBHOOK_SECRET
  *   with a long random value. Put the same value in Render under the same name.
