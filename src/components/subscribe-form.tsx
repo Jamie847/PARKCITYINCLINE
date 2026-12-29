@@ -48,7 +48,7 @@ export function SubscribeForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="mx-auto flex w-full max-w-xl flex-col gap-3 sm:flex-row">
+    <form onSubmit={onSubmit} className="mx-auto flex w-full max-w-xl flex-col gap-3 sm:flex-row sm:flex-wrap">
       <Input
         type="email"
         required
