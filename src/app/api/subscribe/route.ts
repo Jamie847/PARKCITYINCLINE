@@ -22,11 +22,8 @@ export async function POST(request: Request) {
   const mailchimp = await writeToMailchimp(email, list);
 
   if (sheet.stored || mailchimp.stored) {
-    return NextResponse.json({
-      ok: true,
-      stored: true,
-      already: Boolean(sheet.already || mailchimp.already),
-    });
+    // Same answer for new and known addresses: who is on the list is private.
+    return NextResponse.json({ ok: true, stored: true });
   }
 
   if (sheet.error || mailchimp.error) {
@@ -65,7 +62,6 @@ async function writeToSheet(email: string, list: string) {
     });
     const payload = (await response.json().catch(() => null)) as {
       ok?: boolean;
-      already?: boolean;
       error?: string;
     } | null;
 
@@ -76,7 +72,7 @@ async function writeToSheet(email: string, list: string) {
       };
     }
 
-    return { stored: true, already: Boolean(payload.already) };
+    return { stored: true };
   } catch {
     return { stored: false, error: "The signup sheet did not respond." };
   }
@@ -109,7 +105,7 @@ async function writeToMailchimp(email: string, list: string) {
       title?: string;
     } | null;
     if (payload?.title === "Member Exists") {
-      return { stored: true, already: true };
+      return { stored: true };
     }
     return { stored: false, error: "Mailchimp could not add that address." };
   }

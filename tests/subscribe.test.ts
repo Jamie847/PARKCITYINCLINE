@@ -51,3 +51,47 @@ test("without a list to save to, the visitor is told and the address is not logg
   assert.equal(logs.length, 1);
   assert.doesNotMatch(logs.join("\n"), /visitor|example\.com/);
 });
+
+const SHEET = "https://sheet.example/exec";
+
+function useSheet() {
+  process.env.GOOGLE_SHEETS_WEBHOOK_URL = SHEET;
+}
+
+function useMailchimp() {
+  process.env.MAILCHIMP_API_KEY = "test";
+  process.env.MAILCHIMP_AUDIENCE_ID = "audience";
+  process.env.MAILCHIMP_SERVER_PREFIX = "us0";
+}
+
+type Sent = { url: string; body: Record<string, unknown>; signal?: AbortSignal | null };
+
+function stubFetch(t: TestContext, reply: () => Response | Promise<Response>) {
+  const sent: Sent[] = [];
+  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+    sent.push({ url, body: JSON.parse(String(init.body)), signal: init.signal });
+    return reply();
+  });
+  return sent;
+}
+
+test("a new and a known address get the same answer", async (t) => {
+  useSheet();
+  const answers: string[] = [];
+  let reply = {};
+  stubFetch(t, () => Response.json(reply));
+  for (reply of [{ ok: true }, { ok: true, already: true }]) {
+    const response = await post({ email: "visitor@example.com" });
+    answers.push(`${response.status} ${await response.text()}`);
+  }
+  assert.equal(answers[0], '200 {"ok":true,"stored":true}');
+  assert.equal(answers[1], answers[0]);
+});
+
+test("a member Mailchimp already has gets the same answer", async (t) => {
+  useMailchimp();
+  stubFetch(t, () => Response.json({ title: "Member Exists" }, { status: 400 }));
+  const response = await post({ email: "visitor@example.com" });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { ok: true, stored: true });
+});
